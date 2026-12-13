@@ -128,7 +128,7 @@ function layout() {
   const cy = topPad + availH * 0.40;
   const baseY = cy - R * 0.10;                 // tornet står i gläntans övre del
   const baseW = R * 0.62;
-  const kWidth = Math.max(60, Math.min(W, H) * 0.150);
+  const kWidth = Math.max(84, Math.min(W, H) * 0.150);   // Skolappar's guide: a clear size for the youngest
   const kx = Math.max(kWidth * 0.60, Math.min(W * 0.175, cx - R - kWidth * 0.30));
   const ky = H - botPad - 2;
 
@@ -794,7 +794,7 @@ function drawIntro() {
   drawGround();
   drawRing(LAY.cx, LAY.icy, LAY.iR);
   LAY.iSlots.forEach(sl => drawStone(sl.x, sl.y - sl.t, sl.w, sl.t, 0, TON));
-  drawKotten(LAY.iKx, LAY.iKy, LAY.kWidth * 0.92, true);
+  drawKotten(LAY.iKx, LAY.iKy, Math.min(140, Math.max(104, LAY.kWidth * 0.92)), true);
 
   const fs = Math.max(20, Math.min(W, H) * 0.052);
   ctx.save();
