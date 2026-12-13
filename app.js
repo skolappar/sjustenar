@@ -362,7 +362,7 @@ function tillFest() {
   G.fas = 'kast';
   G.queue = []; G.drag = null; G.grav = null;
   G.placed = 0; G.felt = 0; G.glod = -1; G.vanta = 0; G.misses = 0; G.hemT = 0;
-  G.msg = 'Bra jobbat!'; G.msgT = 4;
+  G.msg = ''; G.msgT = 0;   /* festens egen skylt "Bra jobbat!" syns – inte två på varandra */
   say('Nu får du välta tornet hur många gånger du vill!');
   festLjud();
   konfetti(26);
@@ -755,12 +755,16 @@ function drawSpel() {
       ctx.fillRect(-c.r, -c.r * 0.6, c.r * 2, c.r * 1.2);
       ctx.restore();
     });
-    const size = Math.max(14, Math.min(W, H) * 0.040);
-    const w = measure('Bra jobbat!', size) + size * 2.2;
-    ctx.fillStyle = 'rgba(255,248,236,0.95)';
-    rr(W / 2 - w / 2, LAY.topPad * 0.18, w, size * 2, size);
-    ctx.fill();
-    text('Bra jobbat!', W / 2, LAY.topPad * 0.18 + size, size, COL.ink, 800);
+    if (!(G.msg && G.msgT > 0)) {           /* ett besked (Aj! Tornet föll!) har platsen en stund */
+      const size = Math.max(14, Math.min(W, H) * 0.040);
+      const w = measure('Bra jobbat!', size) + size * 2.2;
+      ctx.fillStyle = 'rgba(255,248,236,0.95)';
+      /* aldrig över högtalaren (smal telefon) */
+      const px = Math.max(W / 2, LAY.speaker.x + LAY.speaker.r + 10 + w / 2);
+      rr(px - w / 2, LAY.topPad * 0.18, w, size * 2, size);
+      ctx.fill();
+      text('Bra jobbat!', px, LAY.topPad * 0.18 + size, size, COL.ink, 800);
+    }
     drawIgenKnapp();
   }
   drawHud();
@@ -768,10 +772,9 @@ function drawSpel() {
 
 function drawIgenKnapp() {
   const r = Math.max(32, Math.min(W, H) * 0.058);
-  let cx = Math.max(r + 18, W * 0.10);
-  const cy = H - LAY.botPad - r - 14;
-  /* bollen väntar i Kottens hand: lägg aldrig knappen över den (telefon) – då till höger */
-  if (cx + r * 1.2 > LAY.hand.x - G.ball.r - 8) cx = W - Math.max(r + 18, W * 0.10);
+  /* till höger: till vänster står Kotten med bollen; ovanför röstraden och länkarna nere till höger */
+  const cx = W - Math.max(r + 18, W * 0.10);
+  const cy = H - Math.max(LAY.botPad, 46) - r - 10;
   const pu = 1 + 0.035 * Math.sin(G.t * 6.2);
   ctx.save();
   ctx.shadowColor = 'rgba(20,30,20,0.35)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
@@ -846,10 +849,16 @@ function stenVid(p) {
     if (s.iTorn) return;
     const rx = s.w * 0.60 + 24, ry = s.w * 0.45 + 24;
     const d = Math.hypot((p.x - s.x) / rx, (p.y - (s.y - s.t / 2)) / ry);
-    if (d < 1) k.push({ s: s, idx: idx, d: d });
+    if (d < 1) {
+      /* på själva stenen (inte bara i den generösa marginalen runt den) */
+      const pa = Math.abs(p.x - s.x) < s.w * 0.55 && Math.abs(p.y - (s.y - s.t / 2)) < Math.max(s.t, s.w * 0.30);
+      k.push({ s: s, idx: idx, d: d, pa: pa });
+    }
   });
   if (!k.length) return null;
-  k.sort((a, b) => (a.s.w - b.s.w) || (a.d - b.d));   // minst sten ligger överst
+  /* fingret på en sten tar den stenen (minst överst om de ligger på varandra);
+     annars den närmaste – inte den minsta i närheten, som tog fel sten */
+  k.sort((a, b) => (b.pa - a.pa) || (a.pa ? (a.s.w - b.s.w) : 0) || (a.d - b.d));
   return k[0];
 }
 
